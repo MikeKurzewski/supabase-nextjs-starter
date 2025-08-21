@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Supabase + Next.js (App Router) + shadcn/ui Starter Kit
+
+A minimal, production-grade starter for building SaaS apps with Next.js App Router, React, Tailwind CSS, shadcn/ui, and Supabase Auth.
+
+---
+
+## Prerequisites
+
+- Node.js 18+
+- npm
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` and fill in your Supabase project values:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+# (Optional) SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Visit [http://localhost:3000](http://localhost:3000)
+- The default landing page is `/signin` (Sign in / Sign up)
+- After auth, you are redirected to `/app` (protected)
+- Sign out returns you to `/signin`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Auth Flow
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Uses Supabase Auth (email/password, magic link, or OAuth if enabled)
+- Auth state is managed via secure cookies (SSR + client)
+- `/signin` is public; `/app` and `/api/me` are protected (middleware + server guard)
+- Only public keys are exposed to the client
 
-## Learn More
+## Adding Protected Routes & API Endpoints
 
-To learn more about Next.js, take a look at the following resources:
+- Add new protected pages under `/app/(protected)/app/`
+- Add new protected API routes under `/app/api/` and update middleware if needed
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## File/Folder Outline
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+/src
+  /app
+    /(public)
+      /signin/page.tsx
+    /(protected)
+      /app/layout.tsx
+      /app/page.tsx
+    /api/health/route.ts
+    /api/me/route.ts
+  /components/ui/*         # shadcn/ui components
+  /components/SignOutButton.tsx
+  /lib/supabase/client.ts
+  /lib/supabase/server.ts
+  /app/globals.css
+/middleware.ts
+.env.example
+README.md
+```
 
-## Deploy on Vercel
+## API
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `GET /api/health` → `{ ok: true }`
+- `GET /api/me` → 200 with user JSON if authed, 401 if not
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## References
+
+- [Next.js App Router Docs](https://github.com/vercel/next.js/tree/canary/docs/app)
+- [Tailwind CSS + Next.js](https://tailwindcss.com/docs/guides/nextjs)
+- [shadcn/ui Docs](https://ui.shadcn.com/docs/installation/next)
+- [Supabase Next.js Auth (with @supabase/ssr)](https://github.com/supabase/supabase/blob/master/apps/docs/content/guides/auth/server-side/nextjs.mdx)
+- [Supabase Auth Patterns](https://github.com/supabase/supabase/blob/master/examples/prompts/nextjs-supabase-auth.md)
+
+---
+
+## Production Notes
+
+- No secrets in client bundle; only `NEXT_PUBLIC_*` keys are exposed
+- All protected routes use middleware and/or server guards
+- UI is accessible and uses shadcn/ui components
+
+## Tech facts:
+- Tailwind v4 (@tailwindcss/postcss, @tailwindcss/node)
+- Do NOT install eslint-plugin-tailwindcss (v3-only)
+- shadcn/ui installed per Tailwind v4
+
+
+---
+
+## License
+
+MIT
